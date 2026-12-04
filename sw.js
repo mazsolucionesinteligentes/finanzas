@@ -1,5 +1,5 @@
 // Guarda la app en el aparato para que abra sin internet. Los datos no pasan por acá (están en IndexedDB).
-const VERSION = "finanzas-v1.0.2";
+const VERSION = "finanzas-v1.1.0";
 const ARCHIVOS = ["./", "index.html", "estilo.css", "config.js", "manifest.webmanifest",
   "js/app.js", "js/ui.js", "js/catalogo.js", "js/mes.js", "js/estado.js", "js/lectores.js", "js/aplicar.js",
   "js/respaldo.js", "js/datos.js", "js/google.js", "js/guia.js",
