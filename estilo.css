@@ -158,3 +158,4 @@ button.item:hover{border-color:var(--axis)}
 
 body.simple{padding:0!important}
 body.simple main{gap:6px}body.simple a{color:#9cc4ff}body.simple code{color:var(--t2)}
+.semana{margin-bottom:2px}.semana ul{margin:6px 0 0;padding-left:18px}.semana li{margin:2px 0}

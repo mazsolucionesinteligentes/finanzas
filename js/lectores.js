@@ -76,8 +76,22 @@ function pagoMercadoPago(m, cuentas, hoy) {
   return { tipo: "pago", cuentaId: c.id, monto: valor, fecha: m.fecha || hoy, medio: "Mercado Pago" };
 }
 
+// Mails de empresas conocidas que NO son facturas ni pagos (vistos en mails reales, 04/12/2026).
+const NO_SON_FACTURAS = [
+  /c[oó]digo (?:para|de) (?:iniciar|ingres|acceso|verificaci)/i,   // códigos de login
+  /adheriste .*d[eé]bito autom[aá]tico/i,                          // confirmación de adhesión al débito
+  /^c[oó]mo (?:abonar|pagar)/i,                                    // instructivos y publicidad
+];
+const RECORDATORIO = /se encuentra vencida|desestim[aá] este/i;   // "tu última factura está vencida"
+
+export function noEsFactura(m) {
+  const asunto = (m.asunto || "").trim();
+  return NO_SON_FACTURAS.some(r => r.test(asunto)) || (/aviso de vencimiento/i.test(asunto) && RECORDATORIO.test(m.texto || ""));
+}
+
 /** Un mail → {tipo:"factura", cuentaId, monto, venc} | {tipo:"pago", cuentaId, monto, fecha, medio} | null */
 export function leer(m, cuentas, hoy) {
+  if (noEsFactura(m)) return null;
   const dom = dominioDe(m.de);
   if (["mercadopago.com", "mercadolibre.com"].some(d => coincide(dom, d))) return pagoMercadoPago(m, cuentas, hoy);
   const c = cuentaDelMail(m.de, cuentas);

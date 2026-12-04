@@ -9,9 +9,12 @@ import { exportar, importar } from "./respaldo.js";
 import * as db from "./datos.js";
 import * as G from "./google.js";
 import { reproductor } from "./guia.js";
+import { semana, avisoDelDia, calendario } from "./avisos.js";
 
-const VERSION = "1.1.0";
+const VERSION = "1.2.0";
 const MEDIOS = ["Efectivo", "Transferencia", "Mercado Pago", "Tarjeta de crédito", "Tarjeta de débito", "Débito automático", "Otro"];
+// Cuentas de este mes y del que viene (lo que vence en la semana puede caer el mes siguiente)
+const proximas = () => [periodoDe(hoyISO()), mover(periodoDe(hoyISO()), 1)].flatMap(p => cuentasDelMes(D.cuentas, D.facturas, p));
 const diaValido = v => { const n = parseInt(v); return n >= 1 && n <= 31 ? n : null; };
 const ORDEN = { vencido: 0, nodebito: 1, pronto: 2, pendiente: 3, debito: 4, pagado: 5 };
 
@@ -195,11 +198,20 @@ function vistaMes() {
         h("button", { class: "mini-gastos", onclick: () => ir("gastos") },
           h("span", {}, "Gastos del mes"), h("b", {}, plata(g.total)),
           g.cats.some(c => c.aviso) ? h("span", { class: "est va" }, "cerca del tope") : null)),
+      recuadroSemana(),
       h("section", { class: "lista" }, lista.map(c => h("button", { class: "item", onclick: () => detalle(c) },
         h("div", {}, h("span", { class: "nom" }, c.nombre, c.cuota ? h("small", { class: "cuota" }, ` cuota ${c.cuota}`) : null),
           h("small", {}, subtitulo(c))),
         h("span", { class: "est " + c.est.clase }, textoEstado(c.est)))))),
   ];
+}
+
+function recuadroSemana() {
+  const s = semana(proximas(), hoyISO());
+  if (!s) return null;
+  return h("section", { class: "nota amarilla semana" },
+    h("b", {}, `Esta semana vence${s.cuentas.length > 1 ? "n" : ""}: ${plata(s.total)}`),
+    h("ul", {}, s.cuentas.map(c => h("li", {}, `${c.nombre} · ${fechaCorta(c.venc)} · ${plata(c.monto)}`))));
 }
 
 const subtitulo = c => c.pagado
@@ -383,6 +395,15 @@ function vistaAjustes() {
               G.disponible() ? [notaGoogle(), h("button", { class: "btn google", onclick: conectarGoogle }, h("b", { class: "g" }, "G"), "Conectar con Google")]
                              : h("p", { class: "sub chica" }, "Muy pronto.")],
         h("button", { class: "link", onclick: () => abrirGuia("google") }, "Ver cómo se conecta, paso a paso")),
+      h("section", { class: "tarjeta" }, h("h2", {}, "Avisos de vencimientos"),
+        h("p", { class: "sub" }, "Para que te avise aunque no abras la app, sumá tus vencimientos al calendario del celu: ",
+          "te avisa 3 días antes y el mismo día. Si cambian los montos o agregás cuentas, volvé a tocarlo y se actualiza."),
+        h("div", { class: "botones" },
+          h("button", { class: "btn prim", onclick: agregarAlCalendario }, "Agregar vencimientos al calendario"),
+          "Notification" in window && Notification.permission !== "granted"
+            ? h("button", { class: "btn sec", onclick: activarNotificaciones }, "Avisarme al abrir la app") : null),
+        "Notification" in window && Notification.permission === "granted"
+          ? h("p", { class: "sub chica" }, "✓ Al abrir la app te avisa una vez por día lo que vence en la semana.") : null),
       h("section", { class: "tarjeta" }, h("h2", {}, "Tus datos"),
         notaAparato(),
         h("div", { class: "botones" },
@@ -406,6 +427,44 @@ function vistaAjustes() {
       h("p", { class: "pie" }, "Finanzas v" + VERSION + " · hecha por ",
         h("a", { href: "https://mazsoluciones.com.ar", target: "_blank", rel: "noopener" }, "MAZ Soluciones Inteligentes"), " · gratis")),
   ];
+}
+
+async function compartirArchivo(archivo, titulo, okTexto) {
+  if (navigator.canShare && navigator.canShare({ files: [archivo] })) {
+    try { await navigator.share({ files: [archivo], title: titulo }); return; }
+    catch (e) { if (e.name === "AbortError") return; }
+  }
+  const url = URL.createObjectURL(archivo);
+  const a = h("a", { href: url, download: archivo.name }); document.body.append(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 5000);
+  aviso(okTexto, "ok");
+}
+
+async function agregarAlCalendario() {
+  const lista = proximas();
+  if (!lista.some(c => !c.pagado && !c.debito && c.venc)) { aviso("No hay vencimientos sin pagar para agregar."); return; }
+  const archivo = new File([calendario(lista)], `vencimientos-${hoyISO()}.ics`, { type: "text/calendar" });
+  await compartirArchivo(archivo, "Vencimientos", "Abrí el archivo que se descargó y tocá “Agregar” en tu calendario.");
+}
+
+async function activarNotificaciones() {
+  const r = await Notification.requestPermission();
+  if (r === "granted") { aviso("Listo: al abrir la app te aviso lo que vence en la semana.", "ok"); avisarDelDia(true); }
+  else aviso("No diste permiso. Podés usar “Agregar vencimientos al calendario”.");
+  refrescar();
+}
+
+/** Una notificación por día, al abrir la app (sin servidor no se puede avisar con la app cerrada: para eso, el calendario). */
+async function avisarDelDia(forzar = false) {
+  if (!("Notification" in window) || Notification.permission !== "granted") return;
+  const a = avisoDelDia(proximas(), hoyISO(), forzar ? null : cfg("ultimoAviso"));
+  if (!a) return;
+  try {
+    const reg = "serviceWorker" in navigator ? await navigator.serviceWorker.getRegistration() : null;
+    if (reg) await reg.showNotification(a.titulo, { body: a.texto, icon: "iconos/icono-192.png", tag: "semana" });
+    else new Notification(a.titulo, { body: a.texto, icon: "iconos/icono-192.png" });
+    await setCfg("ultimoAviso", hoyISO());
+  } catch { /* algunos navegadores no dejan: queda el recuadro y el calendario */ }
 }
 
 async function exportarDatos() {
@@ -446,5 +505,6 @@ async function arrancar() {
   document.getElementById("menu").addEventListener("click", e => { const b = e.target.closest("button[data-ir]"); if (b) ir(b.dataset.ir); });
   ir(cfg("inicio") ? "mes" : "bienvenida");
   if ("serviceWorker" in navigator && location.protocol === "https:") navigator.serviceWorker.register("sw.js").catch(() => {});
+  if (cfg("inicio")) setTimeout(() => avisarDelDia(), 1500);
 }
 arrancar();

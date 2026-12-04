@@ -1,8 +1,8 @@
 // Guarda la app en el aparato para que abra sin internet. Los datos no pasan por acá (están en IndexedDB).
-const VERSION = "finanzas-v1.1.0";
+const VERSION = "finanzas-v1.2.0";
 const ARCHIVOS = ["./", "index.html", "estilo.css", "config.js", "manifest.webmanifest",
   "js/app.js", "js/ui.js", "js/catalogo.js", "js/mes.js", "js/estado.js", "js/lectores.js", "js/aplicar.js",
-  "js/respaldo.js", "js/datos.js", "js/google.js", "js/guia.js",
+  "js/respaldo.js", "js/datos.js", "js/google.js", "js/guia.js", "js/avisos.js",
   "iconos/icono-192.png", "iconos/icono-512.png", "iconos/icono-maskable-512.png", "iconos/apple-touch-icon.png"];
 
 self.addEventListener("install", e => e.waitUntil(caches.open(VERSION).then(c => c.addAll(ARCHIVOS)).then(() => self.skipWaiting())));
