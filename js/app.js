@@ -10,7 +10,7 @@ import * as db from "./datos.js";
 import * as G from "./google.js";
 import { reproductor } from "./guia.js";
 
-const VERSION = "1.0.0";
+const VERSION = "1.0.1";
 const MEDIOS = ["Efectivo", "Transferencia", "Mercado Pago", "Tarjeta de crédito", "Tarjeta de débito", "Débito automático", "Otro"];
 const diaValido = v => { const n = parseInt(v); return n >= 1 && n <= 31 ? n : null; };
 const ORDEN = { vencido: 0, nodebito: 1, pronto: 2, pendiente: 3, debito: 4, pagado: 5 };
