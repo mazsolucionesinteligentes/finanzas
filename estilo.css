@@ -155,3 +155,6 @@ button.item:hover{border-color:var(--axis)}
   .bienvenida{max-width:560px;margin:0 auto}
 }
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+body.simple{padding:0!important}
+body.simple main{gap:6px}body.simple a{color:#9cc4ff}body.simple code{color:var(--t2)}

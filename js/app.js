@@ -10,7 +10,7 @@ import * as db from "./datos.js";
 import * as G from "./google.js";
 import { reproductor } from "./guia.js";
 
-const VERSION = "1.0.1";
+const VERSION = "1.0.2";
 const MEDIOS = ["Efectivo", "Transferencia", "Mercado Pago", "Tarjeta de crédito", "Tarjeta de débito", "Débito automático", "Otro"];
 const diaValido = v => { const n = parseInt(v); return n >= 1 && n <= 31 ? n : null; };
 const ORDEN = { vencido: 0, nodebito: 1, pronto: 2, pendiente: 3, debito: 4, pagado: 5 };
@@ -400,7 +400,8 @@ function vistaAjustes() {
           h("li", {}, "Todo queda guardado solo en este aparato. No hay servidores de MAZ con tus datos."),
           h("li", {}, "Si conectás Gmail, el aparato habla directo con Google. El permiso dura una hora y no se guarda."),
           h("li", {}, "La app nunca paga nada ni entra a tus cuentas: te lleva a la web oficial y pagás vos."),
-          h("li", {}, "Podés borrar todo cuando quieras.")),
+          h("li", {}, "Podés borrar todo cuando quieras."),
+          h("li", {}, h("a", { href: "privacidad.html", class: "link" }, "Política de privacidad"))),
         h("button", { class: "btn peligro", onclick: borrarTodo }, "Borrar todos mis datos de este aparato")),
       h("p", { class: "pie" }, "Finanzas v" + VERSION + " · hecha por ",
         h("a", { href: "https://mazsoluciones.com.ar", target: "_blank", rel: "noopener" }, "MAZ Soluciones Inteligentes"), " · gratis")),
