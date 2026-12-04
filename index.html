@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://accounts.google.com/gsi/client; style-src 'self' https://accounts.google.com/gsi/style; connect-src 'self' https://gmail.googleapis.com https://oauth2.googleapis.com https://accounts.google.com; frame-src https://accounts.google.com; img-src 'self' data:; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex">
+<title>Finanzas · MAZ</title>
+<meta name="description" content="Tus cuentas del mes en un solo lugar. Gratis, de MAZ Soluciones Inteligentes.">
+<meta name="theme-color" content="#121211">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Finanzas">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="iconos/icono-192.png">
+<link rel="apple-touch-icon" href="iconos/apple-touch-icon.png">
+<link rel="stylesheet" href="estilo.css">
+<script type="module" src="js/app.js"></script>
+</head>
+<body>
+<div id="app" class="app" aria-live="polite">
+  <p class="cargando">Abriendo…</p>
+</div>
+<nav id="menu" class="menu" hidden>
+  <button data-ir="mes"><span class="ic ic-mes"></span>El mes</button>
+  <button data-ir="gastos"><span class="ic ic-gastos"></span>Gastos</button>
+  <button data-ir="cuentas"><span class="ic ic-cuentas"></span>Cuentas</button>
+  <button data-ir="ajustes"><span class="ic ic-ajustes"></span>Más</button>
+</nav>
+<dialog id="hoja" class="hoja"></dialog>
+<div id="aviso" class="toast" role="status" hidden></div>
+<noscript><p class="cargando">Esta app necesita JavaScript activado.</p></noscript>
+</body>
+</html>
